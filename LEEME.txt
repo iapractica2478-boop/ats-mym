@@ -1,0 +1,8 @@
+Carpeta que se publica (Netlify Drop o GitHub Pages), igual que en el permiso de alturas.
+  index.html     Formulario ATS
+  app.js         Lógica: llenado, firmas, PDF y envío de correo
+  styles.css     Estilos (mismos colores del permiso de alturas)
+  config.js      Empresa, ciudades, correos y URL de envío (editable)
+  catalogo.js    Peligros / riesgos / consecuencias / controles del Excel (editable)
+  LISTADO_PERSONAL.xlsx, img/, vendor/, logo.js   Copiados del permiso de alturas
+Ver 05_documentacion\LEEME.txt para publicar y usar.

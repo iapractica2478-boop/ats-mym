@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1fb714">
+<title>Análisis de Trabajo Seguro (ATS)</title>
+<link rel="icon" href="img/logo-mym.png">
+<link rel="stylesheet" href="styles.css?v=202612011">
+</head>
+<body>
+<header class="top">
+  <img src="img/logo-mym.png" alt="M&amp;M Torres" class="top-logo">
+  <div class="top-title">
+    <h1>Análisis de Trabajo Seguro (ATS)</h1>
+    <p>Versión 3 · Fecha: 16-03-2024</p>
+  </div>
+</header>
+
+<main id="form" class="wrap">
+  <div id="estadoBanner" class="estado hidden" role="status"></div>
+  <p class="intro">El ATS es una evaluación de riesgos que se hace en grupo antes de iniciar cualquier tarea. Permite identificar los peligros que rodean el trabajo, evaluar qué puede pasar al exponerse a ellos (riesgo) y aplicar los controles para evitar un accidente. Toda la cuadrilla debe participar.</p>
+
+  <!-- 1 -->
+  <section class="card">
+    <h2>1. Datos básicos</h2>
+    <div class="grid2">
+      <label>Empresa
+        <input id="empresa" type="text" autocomplete="off">
+      </label>
+      <label>Fecha (automática)
+        <input id="fecha" type="text" readonly class="auto">
+      </label>
+      <label>Lugar (ciudad)
+        <select id="ciudad"></select>
+      </label>
+      <label class="hidden" id="ciudadOtraWrap">Escriba la ciudad
+        <input id="ciudadOtra" type="text" autocomplete="off">
+      </label>
+      <label>Sitio / dirección (opcional)
+        <input id="sitio" type="text" autocomplete="off" placeholder="Ej: Torre 123, vereda…">
+      </label>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="card">
+    <h2>2. Permisos de trabajo</h2>
+    <p class="hint">Marque los permisos de trabajo requeridos para la tarea y mantenga el formato respectivo en el sitio.</p>
+    <div id="permisos" class="permisos"></div>
+  </section>
+
+  <!-- 3 -->
+  <section class="card">
+    <h2>3. Pasos de la tarea</h2>
+    <p class="hint">Describa el paso a paso de la tarea a ejecutar.</p>
+    <div id="pasos" class="pasos"></div>
+  </section>
+
+  <!-- 4 -->
+  <section class="card">
+    <h2>4. Peligros - Riesgos - Consecuencias - Medidas de control</h2>
+    <p class="hint">Marque SI, NO o N/A en los riesgos que apliquen a la actividad. Toque "Ver consecuencias y controles" para leer el detalle.</p>
+    <div class="marcar-todo"><button type="button" id="btnNaTodo">Marcar N/A en los que están vacíos</button></div>
+    <div id="peligros"></div>
+  </section>
+
+  <!-- 5 -->
+  <section class="card">
+    <h2>5. Operaciones / trabajos simultáneos</h2>
+    <p class="hint">Verifique y coordine con los vecinos de trabajo el control de los riesgos de las tareas.</p>
+    <div id="simultaneas"></div>
+  </section>
+
+  <!-- 6 -->
+  <section class="card">
+    <h2>6. Análisis de cierre</h2>
+    <p class="hint">Verifiquemos que ahora es seguro hacer la tarea.</p>
+    <div id="cierre" class="cierre"></div>
+  </section>
+
+  <!-- 7 -->
+  <section class="card">
+    <h2>7. Firmas de los trabajadores</h2>
+    <p class="hint" id="personalInfo">Cargando listado de personal…</p>
+    <div id="workers"></div>
+    <button type="button" id="btnAddWorker" class="add-worker">+ Agregar trabajador</button>
+  </section>
+
+  <!-- 8 -->
+  <section class="card">
+    <h2>8. Observaciones</h2>
+    <textarea id="observaciones" rows="4"></textarea>
+  </section>
+
+  <!-- 9-10 -->
+  <section class="card">
+    <h2>9. Persona que autoriza el trabajo</h2>
+    <div class="person" data-key="autoriza"></div>
+  </section>
+  <section class="card">
+    <h2>10. Coordinador de trabajo en alturas (si aplica)</h2>
+    <div class="person" data-key="coordinador"></div>
+  </section>
+
+  <div class="actions-spacer"></div>
+</main>
+
+<nav class="actions">
+  <button type="button" id="btnNuevo" class="ghost">Nuevo</button>
+  <button type="button" id="btnPdf">Guardar PDF</button>
+  <button type="button" id="btnEnviar" class="primary">Enviar correo</button>
+</nav>
+
+<!-- Firma -->
+<div id="sigModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="sigTitle">
+  <div class="modal-box">
+    <h3 id="sigTitle">Firma</h3>
+    <canvas id="sigCanvas" width="600" height="260"></canvas>
+    <div class="modal-actions">
+      <button type="button" id="sigClear" class="ghost">Borrar</button>
+      <button type="button" id="sigCancel" class="ghost">Cancelar</button>
+      <button type="button" id="sigOk" class="primary">Guardar firma</button>
+    </div>
+  </div>
+</div>
+
+<!-- Destinatario del correo -->
+<div id="mailModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="mailTitle">
+  <div class="modal-box">
+    <h3 id="mailTitle">Enviar ATS por correo</h3>
+    <div class="grid2" style="grid-template-columns:1fr">
+      <label>De (su nombre o correo)
+        <input id="mailDe" type="text" inputmode="email" autocomplete="email" placeholder="ejemplo@gmail.com">
+      </label>
+      <label>Enviar a
+        <select id="mailSel"></select>
+      </label>
+      <label id="mailOtroWrap" class="hidden">Escriba el correo
+        <input id="mailOtro" type="email" inputmode="email" autocomplete="email" placeholder="nombre@empresa.com">
+      </label>
+      <label>Con copia a (opcional)
+        <input id="mailExtra" type="text" inputmode="email" autocomplete="off" placeholder="otro@correo.com, otro2@correo.com">
+      </label>
+    </div>
+    <div class="modal-actions">
+      <button type="button" id="mailCancel" class="ghost">Cancelar</button>
+      <button type="button" id="mailOk" class="primary">Enviar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+<div id="busy" class="busy hidden"><div class="spinner"></div><p id="busyText">Generando PDF…</p></div>
+
+<!-- Hojas para el PDF (réplica del formato Excel) -->
+<div id="pdfHost" aria-hidden="true"></div>
+
+<script src="vendor/xlsx.mini.min.js"></script>
+<script src="vendor/html2canvas.min.js"></script>
+<script src="vendor/jspdf.umd.min.js"></script>
+<script src="config.js?v=202612011"></script>
+<script src="catalogo.js?v=202612011"></script>
+<script src="logo.js?v=202612011"></script>
+<script src="app.js?v=202612011"></script>
+</body>
+</html>

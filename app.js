@@ -10,7 +10,7 @@
   var DEST = DESTINO;
   var STORE_KEY = "ats_borrador_v1";
   var MAX_WORKERS = 10, MIN_WORKERS = 3, N_PASOS = 6;
-  var OTRO = "__otro__";
+  var OTRO = "__otro__", TODOS = "__todos__";
   var VERSION_TXT = "VERSIÓN 3<br>FECHA: 16-03-2024";
 
   // ---------- Estructura del formato (igual al Excel, hoja "ATS (2)") ----------
@@ -611,9 +611,10 @@
   function abrirDestino() {
     var sel = $("mailSel"), otro = $("mailOtro"), extra = $("mailExtra"), wrapO = $("mailOtroWrap");
     sel.innerHTML = "";
+    if (listaCorreos().length > 1) sel.appendChild(el("option", { value: TODOS, text: "Todos los correos del ATS (" + listaCorreos().length + ")" }));
     listaCorreos().forEach(function (c) { sel.appendChild(el("option", { value: c, text: c })); });
     sel.appendChild(el("option", { value: OTRO, text: "Otro correo (escribir)…" }));
-    if (S.mailSel && (S.mailSel === OTRO || listaCorreos().indexOf(S.mailSel) >= 0)) sel.value = S.mailSel;
+    if (S.mailSel && (S.mailSel === OTRO || S.mailSel === TODOS || listaCorreos().indexOf(S.mailSel) >= 0)) sel.value = S.mailSel;
     otro.value = S.mailOtro || ""; extra.value = S.mailExtra || ""; $("mailDe").value = S.mailDe || "";
     function tog() { wrapO.classList.toggle("hidden", sel.value !== OTRO); }
     sel.onchange = tog; tog();
@@ -627,13 +628,14 @@
       var o = otro.value.trim();
       if (!EMAIL_RE.test(o)) { otro.classList.add("req-missing"); otro.focus(); toast("Escriba un correo válido."); return; }
       lista.push(o);
-    } else lista.push(sel.value);
+    } else if (sel.value === TODOS) lista = listaCorreos();
+    else lista.push(sel.value);
     var ex = extra.value.split(/[,;\s]+/).map(function (x) { return x.trim(); }).filter(Boolean);
     for (var i = 0; i < ex.length; i++) {
       if (!EMAIL_RE.test(ex[i])) { extra.classList.add("req-missing"); extra.focus(); toast("Correo no válido: " + ex[i]); return; }
       if (lista.indexOf(ex[i]) < 0) lista.push(ex[i]);
     }
-    if (lista.length > 5) { toast("Máximo 5 destinatarios."); return; }
+    if (lista.length > 5) { toast("Máximo 5 destinatarios por envío. Quite las copias o escoja un solo correo en \"Enviar a\".", 7000); return; }
     S.mailDe = $("mailDe").value.trim();
     S.mailSel = sel.value; S.mailOtro = otro.value.trim(); S.mailExtra = extra.value.trim(); save();
     DEST = lista.join(", ");

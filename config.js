@@ -8,10 +8,16 @@ window.ATS_CONFIG = {
   // Correo principal que recibe los ATS
   correoDestino: "auxingenieria@mymtorres.com",
 
-  // Correos que aparecen en la lista "Enviar a" (el primero sale escogido).
-  // También se puede escribir otro correo y agregar copias al enviar.
+  // Correos que reciben el ATS. En la lista "Enviar a" sale escogida por
+  // defecto la opción "Todos los correos del ATS", que envía a todos estos.
+  // También se puede escoger uno solo, escribir otro correo o agregar copias
+  // (máximo 5 destinatarios en total por envío).
   correosDestino: [
-    "auxingenieria@mymtorres.com"
+    "auxingenieria@mymtorres.com",
+    "auxingenieria2@mymtorres.com",
+    "dirproyectos@mymtorres.com",
+    "auxsst@mymtorres.com",
+    "coordinacion.hse@mymtorres.com"
   ],
 
   // Por dónde sale el correo cuando no hay envío automático:
